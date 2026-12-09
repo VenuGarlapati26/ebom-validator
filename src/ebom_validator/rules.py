@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import Callable, Dict, FrozenSet, Iterable, List, Optional, Set
 
 from .model import BOM, Issue, Severity
@@ -316,6 +317,18 @@ def unreleased_component(bom: BOM, cfg: Config) -> List[Issue]:
                    "Expected before a production release.")
             for ln in bom
             if ln.item_id and not cfg.is_released(ln.release_status) and not cfg.is_obsolete(ln.release_status)]
+
+
+@rule("EBOM031", "level-jump", Severity.ERROR,
+      "An indented line skips a level below the preceding line.", requires=("level",))
+def level_jump(bom: BOM, cfg: Config) -> List[Issue]:
+    issues = []
+    for previous, line in pairwise(bom.lines):
+        if previous.level is not None and line.level is not None and line.level > previous.level + 1:
+            issues.append(_issue("EBOM031", line,
+                                 f"{line.label} jumps from level {previous.level} to {line.level}.",
+                                 "Restore the missing parent line or correct the level."))
+    return issues
 
 
 def list_rules() -> List[Rule]:

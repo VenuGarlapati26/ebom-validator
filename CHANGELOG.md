@@ -8,7 +8,7 @@ First release as an installable package.
 * Loaders for CSV/TSV, JSON (flat or tree) and Excel (`[excel]` extra).
 * Column presets for Teamcenter, Windchill, SAP and generic exports, with auto-detection.
 * Parents derived from level numbers in indented exports, including SAP `..2` style levels.
-* 14 rules covering structure, line data and release state.
+* 15 rules covering structure, line data and release state, including skipped levels in indented exports (EBOM031).
 * Text, JSON, Markdown and SARIF output; CI-friendly exit codes.
 * GitHub Action and pre-commit hook.
 * Requires Python 3.10+ (3.9 reached end-of-life in October 2025).

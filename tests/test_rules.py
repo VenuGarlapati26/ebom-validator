@@ -36,6 +36,17 @@ def test_orphan_line():
     assert len(orphan) == 1 and orphan[0].item_id == "B" and orphan[0].row == 3
 
 
+def test_level_jump_reports_the_line_that_skips_a_level():
+    report = validate(load_csv_text("Level,Item ID\n0,A\n1,B\n3,C\n"))
+    findings = [issue for issue in report.issues if issue.rule_id == "EBOM031"]
+    assert [(i.row, i.item_id, i.severity.value) for i in findings] == [(4, "C", "ERROR")]
+
+
+def test_level_jump_allows_contiguous_levels_and_ascents():
+    report = validate(load_csv_text("Level,Item ID\n0,A\n1,B\n2,C\n1,D\n1,E\n"))
+    assert "EBOM031" not in ids(report)
+
+
 def test_multiple_roots():
     r = run("A,1,Top,,,1,EA,Released\nB,1,Other top,,,1,EA,Released\n")
     assert "EBOM003" in ids(r)
