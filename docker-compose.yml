@@ -11,7 +11,10 @@ services:
       - TC_USERNAME=${TC_USERNAME}
       - TC_PASSWORD=${TC_PASSWORD}
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8001}
     ports:
       - "3000:80"
     depends_on:
