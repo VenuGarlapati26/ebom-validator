@@ -164,3 +164,14 @@ def test_issues_sorted_errors_first():
 def test_every_rule_has_unique_id_and_name():
     names = [r.name for r in REGISTRY.values()]
     assert len(names) == len(set(names))
+
+
+@pytest.mark.parametrize("part_number", ["ABC 123", "ABC\u00a0123", "ABC\t123"])
+def test_whitespace_in_part_number_flagged(part_number):
+    r = run(f"{part_number},1,Top,,,1,EA,Released\n")
+    assert "EBOM032" in ids(r)
+
+
+def test_clean_part_number_not_flagged():
+    r = run("ABC-123,1,Top,,,1,EA,Released\n")
+    assert "EBOM032" not in ids(r)

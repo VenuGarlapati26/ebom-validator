@@ -331,5 +331,21 @@ def level_jump(bom: BOM, cfg: Config) -> List[Issue]:
     return issues
 
 
+@rule("EBOM032", "whitespace-in-part-number", Severity.WARNING,
+      "Part number contains whitespace or non-printable characters.")
+def whitespace_in_part_number(bom: BOM, cfg: Config) -> List[Issue]:
+    issues: List[Issue] = []
+    for ln in bom:
+        if not ln.item_id:
+            continue
+        raw = ln.extra.get("_raw_item_id")
+        value = raw if isinstance(raw, str) else ln.item_id
+        if any(ch.isspace() or not ch.isprintable() for ch in value):
+            issues.append(_issue("EBOM032", ln,
+                                 f"{ln.label} contains whitespace or non-printable characters.",
+                                 "Remove spaces, tabs, or non-printable characters from the part number."))
+    return issues
+
+
 def list_rules() -> List[Rule]:
     return [REGISTRY[k] for k in sorted(REGISTRY)]

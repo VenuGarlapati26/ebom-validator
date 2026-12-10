@@ -138,6 +138,7 @@ release-state noise from a file without a status column.
 | EBOM021 | unreleased-under-released | error | Released parent with an unreleased child |
 | EBOM022 | unreleased-component | info | Part not in a released state |
 | EBOM031 | level-jump | error | An indented line is more than one level deeper than the preceding line |
+| EBOM032 | whitespace-in-part-number | warning | Part number contains whitespace or non-printable characters |
 
 Released and obsolete status names are configurable. Teamcenter-style status
 lists such as `TCM Released, Approved` are understood.

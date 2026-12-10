@@ -180,9 +180,13 @@ def rows_to_bom(
         def get(f, row=row):
             return row.get(cols[f]) if f in cols else None
 
-        item_id = _clean(get("item_id"))
+        raw_item_id = get("item_id")
+        item_id = _clean(raw_item_id)
         if item_id is None and not any(_clean(v) for v in row.values()):
             continue  # skip fully blank rows
+        extra = {k: v for k, v in row.items() if k not in mapped_headers}
+        if isinstance(raw_item_id, str):
+            extra["_raw_item_id"] = raw_item_id
         lines.append(
             BOMLine(
                 item_id=item_id or "",
@@ -196,7 +200,7 @@ def rows_to_bom(
                 has_design=_parse_bool(get("has_design")),
                 level=_parse_level(get("level")),
                 row=i,
-                extra={k: v for k, v in row.items() if k not in mapped_headers},
+                extra=extra,
             )
         )
 
