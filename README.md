@@ -78,7 +78,7 @@ for issue in report.issues:
 ### GitHub Action
 
 ```yaml
-- uses: VenuGarlapati26/ebom-validator@v0
+- uses: VenuGarlapati26/ebom-validator@v0.2.0
   with:
     files: boms/*.csv
     fail-on: error
@@ -91,7 +91,7 @@ A Markdown summary of the issues is added to the job summary.
 ```yaml
 repos:
   - repo: https://github.com/VenuGarlapati26/ebom-validator
-    rev: v0.1.0
+    rev: v0.2.0
     hooks:
       - id: ebom-validator
 ```
