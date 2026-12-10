@@ -5,7 +5,7 @@
 >>> report.errors
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .loaders import PRESETS, load, load_csv_text, load_json_data  # noqa: E402
 from .model import BOM, BOMLine, Issue, Severity, ValidationReport  # noqa: E402
