@@ -173,6 +173,7 @@ Thanks to everyone who has improved ebom-validator:
 |---|---|
 | [@Tejaa11](https://github.com/Tejaa11) | `EBOM031` level-jump rule for indented exports ([#34](https://github.com/VenuGarlapati26/ebom-validator/pull/34)) |
 | [@rishav-raj-genx](https://github.com/rishav-raj-genx) | Multi-stage frontend Dockerfile with configurable API URL ([#33](https://github.com/VenuGarlapati26/ebom-validator/pull/33)) |
+| [@Phantom6Paradise7](https://github.com/Phantom6Paradise7) | `EBOM032` whitespace-in-part-number rule ([#32](https://github.com/VenuGarlapati26/ebom-validator/pull/32)) |
 
 Your name could be next. Pick any [`good first issue`](https://github.com/VenuGarlapati26/ebom-validator/labels/good%20first%20issue).
 
