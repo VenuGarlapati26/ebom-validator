@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from typing import List, Optional
 
 from . import __version__
+from .diff import compare_boms, render_diff_text
 from .loaders import PRESETS, load
 from .model import Severity
 from .report import RENDERERS
@@ -43,6 +45,11 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--obsolete-states", help="Comma-separated status names that count as obsolete.")
     c.add_argument("--allowed-uoms", help="Comma-separated allowed units of measure, e.g. EA,KG,M.")
 
+    d = sub.add_parser("diff", help="Compare two BOM exports.")
+    d.add_argument("old", help="Original BOM file.")
+    d.add_argument("new", help="Revised BOM file.")
+    d.add_argument("-f", "--format", default="text", choices=("text", "json"), help="Output format.")
+
     sub.add_parser("rules", help="List all validation rules.")
     return p
 
@@ -55,6 +62,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         for r in list_rules():
             needs = f"  (needs: {', '.join(sorted(r.requires))})" if r.requires else ""
             print(f"{r.id}  {r.severity.value:<7}  {r.name:<26} {r.summary}{needs}")
+        return 0
+
+    if args.command == "diff":
+        try:
+            result = compare_boms(load(args.old), load(args.new))
+        except (OSError, ValueError, ImportError) as exc:
+            print(f"ebom-validator: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2) if args.format == "json" else render_diff_text(result))
         return 0
 
     if args.command != "check":
