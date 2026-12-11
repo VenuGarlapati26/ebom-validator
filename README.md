@@ -62,6 +62,19 @@ ebom-validator rules                               # list every rule
 
 Exit codes: `0` clean, `1` issues at or above `--fail-on`, `2` the file could not be read.
 
+### Compare two BOMs
+
+```sh
+ebom-validator diff old.csv new.csv
+ebom-validator diff old.csv new.csv -f json
+```
+
+The comparison matches rows by parent, item and find number regardless of their
+input order. It reports additions, removals, and changes to quantity, revision,
+unit or release status. Values are compared as loaded, without unit conversion.
+The command exits with 0 after a successful comparison (even if differences
+exist) and 2 if an input cannot be read or has an ambiguous duplicate row key.
+
 ### Python
 
 ```python
