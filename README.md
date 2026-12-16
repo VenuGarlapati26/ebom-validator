@@ -53,12 +53,17 @@ Requires Python 3.10+.
 ebom-validator check bom.csv                       # auto-detects the export format
 ebom-validator check bom.xlsx --preset windchill   # force a column preset
 ebom-validator check bom.csv -f json -o report.json
+ebom-validator check bom.csv -f html -o report.html
 ebom-validator check bom.csv -f sarif -o bom.sarif # GitHub code scanning
 ebom-validator check bom.csv --fail-on warning     # stricter exit code for CI
 ebom-validator check bom.csv --disable EBOM022,missing-name
 ebom-validator check bom.csv --released-states "Released,Production" --allowed-uoms EA,KG,M
 ebom-validator rules                               # list every rule
 ```
+
+Open `report.html` in a browser to sort issues by any column. The page
+works offline, with a separate summary and table for each input file.
+`--min-severity` filters the rows without changing the summary counts.
 
 Exit codes: `0` clean, `1` issues at or above `--fail-on`, `2` the file could not be read.
 

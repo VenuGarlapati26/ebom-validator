@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--fail-on", default="error", choices=["error", "warning", "info", "never"],
                    help="Exit with code 1 if an issue at or above this severity is found (default: error).")
     c.add_argument("--min-severity", default="info", choices=["error", "warning", "info"],
-                   help="Hide issues below this severity in text/markdown output.")
+                   help="Hide issues below this severity in text, Markdown or HTML output.")
     c.add_argument("--disable", help="Comma-separated rule ids or names to skip, e.g. EBOM022,missing-name.")
     c.add_argument("--only", help="Comma-separated rule ids or names to run exclusively.")
     c.add_argument("--released-states", help="Comma-separated status names that count as released.")
@@ -87,7 +87,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     render = RENDERERS[args.format]
     min_sev = Severity[args.min_severity.upper()]
-    outputs, failed = [], False
+    reports, failed = [], False
     for path in args.files:
         try:
             bom = load(path, preset=args.preset, sheet=args.sheet)
@@ -95,14 +95,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"ebom-validator: {path}: {exc}", file=sys.stderr)
             return 2
         report = validate(bom, cfg, only=_csv_set(args.only) or None)
-        if args.format in ("text", "markdown"):
-            outputs.append(render(report, min_sev))
-        else:
-            outputs.append(render(report))
+        reports.append(report)
         if args.fail_on != "never" and report.failed(Severity[args.fail_on.upper()]):
             failed = True
 
-    text = "\n\n".join(outputs)
+    if args.format == "html":
+        text = render(reports, min_sev)
+    elif args.format in ("text", "markdown"):
+        text = "\n\n".join(render(r, min_sev) for r in reports)
+    else:
+        text = "\n\n".join(render(r) for r in reports)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
             fh.write(text + "\n")
