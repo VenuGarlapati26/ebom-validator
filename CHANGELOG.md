@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Add `check -f html` for a self-contained report with sortable issue tables.
+
 * Add `ebom-validator diff` to compare two BOMs in text or JSON.
 
 ## 0.2.0 — 2026-12-10
