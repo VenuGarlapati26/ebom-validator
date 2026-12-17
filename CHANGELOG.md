@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Reduce time and peak memory for large CSV exports and avoid repeated scans of deep assemblies.
 * Add `ebom-validator diff` to compare two BOMs in text or JSON.
 
 ## 0.2.0 — 2026-12-10

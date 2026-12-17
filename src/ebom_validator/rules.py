@@ -10,9 +10,9 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 from itertools import pairwise
-from typing import Callable, Dict, FrozenSet, Iterable, List, Optional, Set
+from typing import Callable, Dict, FrozenSet, Iterable, Iterator, List, Optional, Set, TypeVar
 
-from .model import BOM, Issue, Severity
+from .model import BOM, BOMLine, Issue, Severity
 
 
 @dataclass
@@ -136,37 +136,39 @@ def circular_reference(bom: BOM, cfg: Config) -> List[Issue]:
 
     issues: List[Issue] = []
     reported: Set[FrozenSet[str]] = set()
-    WHITE, GREY, BLACK = 0, 1, 2
-    color: Dict[str, int] = defaultdict(int)
+    # A visited node is either at an index on the current DFS path or finished.
+    finished = -1
+    position: Dict[str, int] = {}
 
     def visit(start: str) -> None:
         # iterative DFS so deep BOMs don't hit the recursion limit
         stack = [(start, iter(sorted(children.get(start, ()))))]
         path = [start]
-        color[start] = GREY
+        position[start] = 0
         while stack:
             node, it = stack[-1]
             nxt = next(it, None)
             if nxt is None:
-                color[node] = BLACK
+                position[node] = finished
                 stack.pop()
                 path.pop()
                 continue
-            if color[nxt] == GREY:
-                cycle = path[path.index(nxt):] + [nxt]
+            index = position.get(nxt)
+            if index is None:
+                position[nxt] = len(path)
+                path.append(nxt)
+                stack.append((nxt, iter(sorted(children.get(nxt, ())))))
+            elif index != finished:
+                cycle = path[index:] + [nxt]
                 key = frozenset(cycle)
                 if key not in reported:
                     reported.add(key)
                     issues.append(_issue("EBOM004", first_line.get(nxt),
                                          "Circular reference: " + " -> ".join(cycle),
                                          "Remove the line that makes an assembly use itself."))
-            elif color[nxt] == WHITE:
-                color[nxt] = GREY
-                path.append(nxt)
-                stack.append((nxt, iter(sorted(children.get(nxt, ())))))
 
     for node in sorted(set(children) | {c for cs in children.values() for c in cs}):
-        if color[node] == WHITE:
+        if node not in position:
             visit(node)
     return issues
 
@@ -191,15 +193,31 @@ def duplicate_line(bom: BOM, cfg: Config) -> List[Issue]:
     return issues
 
 
+_Key = TypeVar("_Key")
+
+
+def _repeated_groups(rows: Iterable[tuple[_Key, BOMLine]]) -> Iterator[tuple[_Key, List[BOMLine]]]:
+    """Keep first-seen order, but allocate a list only when a key repeats."""
+    groups: Dict[_Key, BOMLine | List[BOMLine]] = {}
+    for key, line in rows:
+        group = groups.get(key)
+        if group is None:
+            groups[key] = line
+        elif isinstance(group, list):
+            group.append(line)
+        else:
+            groups[key] = [group, line]
+    for key, group in groups.items():
+        if isinstance(group, list):
+            yield key, group
+
+
 @rule("EBOM006", "duplicate-find-number", Severity.ERROR,
       "Two different children share a find number under the same parent.", requires=("parent_id", "find_number"))
 def duplicate_find_number(bom: BOM, cfg: Config) -> List[Issue]:
-    by_slot: Dict[tuple, List] = defaultdict(list)
-    for ln in bom:
-        if ln.parent_id and ln.find_number:
-            by_slot[(ln.parent_id, ln.find_number)].append(ln)
+    slots = (((ln.parent_id, ln.find_number), ln) for ln in bom if ln.parent_id and ln.find_number)
     issues = []
-    for (parent, fn), lines in by_slot.items():
+    for (parent, fn), lines in _repeated_groups(slots):
         items = list(dict.fromkeys(x.item_id for x in lines))
         if len(items) > 1:
             issues.append(_issue("EBOM006", lines[1],
@@ -211,12 +229,9 @@ def duplicate_find_number(bom: BOM, cfg: Config) -> List[Issue]:
 @rule("EBOM007", "revision-conflict", Severity.WARNING,
       "The same item appears with different revisions.", requires=("revision",))
 def revision_conflict(bom: BOM, cfg: Config) -> List[Issue]:
-    revs: Dict[str, List] = defaultdict(list)
-    for ln in bom:
-        if ln.item_id and ln.revision:
-            revs[ln.item_id].append(ln)
+    revs = ((ln.item_id, ln) for ln in bom if ln.item_id and ln.revision)
     issues = []
-    for item, lines in revs.items():
+    for item, lines in _repeated_groups(revs):
         distinct = list(dict.fromkeys(x.revision for x in lines))
         if len(distinct) > 1:
             issues.append(_issue("EBOM007", lines[0],
