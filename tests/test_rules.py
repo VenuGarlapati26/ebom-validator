@@ -64,6 +64,15 @@ def test_circular_reference_reported_once():
     assert "B -> C -> B" in cycles[0].message
 
 
+def test_cycles_after_backtracking_ignore_finished_children():
+    bom = load_csv_text("Item ID,Parent\nA,\nB,A\nC,B\nB,C\nD,A\nC,D\nA,D\n")
+    cycles = validate(bom, only=["EBOM004"]).issues
+    assert [(i.row, i.message) for i in cycles] == [
+        (2, "Circular reference: A -> D -> A"),
+        (3, "Circular reference: B -> C -> B"),
+    ]
+
+
 def test_self_reference_is_a_cycle():
     r = run("A,1,Top,,,1,EA,Released\nB,1,X,B,10,1,EA,Released\n")
     assert "EBOM004" in ids(r)
@@ -84,6 +93,20 @@ def test_duplicate_line_and_find_number():
         "C,1,Y,A,10,1,EA,Released\n"
     )
     assert {"EBOM005", "EBOM006"} <= set(ids(r))
+
+
+def test_conflicts_keep_the_original_rows_and_first_seen_order():
+    bom = load_csv_text(
+        "Item ID,Revision,Parent,Find No\n"
+        "A,1,P,10\nB,1,P,20\nA,1,P,10\nB,2,P,20\nC,1,P,20\nD,1,P,10\nA,3,Q,10\n"
+    )
+    report = validate(bom, only=["EBOM006", "EBOM007"])
+    assert [(i.row, i.message) for i in report.issues] == [
+        (4, "Find no. 10 under P is used by A, D."),
+        (5, "Find no. 20 under P is used by B, C."),
+        (2, "A is used at revisions 1, 3."),
+        (3, "B is used at revisions 1, 2."),
+    ]
 
 
 def test_revision_conflict():
