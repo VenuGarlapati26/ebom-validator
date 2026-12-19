@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Add `ebom-validator diff` to compare two BOMs in text or JSON. Thanks [@suirindo](https://github.com/suirindo) ([#46](https://github.com/VenuGarlapati26/ebom-validator/pull/46)).
+* Add **EBOM030 `fractional-each`** (warning) for fractional quantities with EA, EACH, PC or PCS units.
 
 ## 0.2.0 — 2026-12-10
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from itertools import pairwise
 from typing import Callable, Dict, FrozenSet, Iterable, List, Optional, Set
 
@@ -317,6 +318,24 @@ def unreleased_component(bom: BOM, cfg: Config) -> List[Issue]:
                    "Expected before a production release.")
             for ln in bom
             if ln.item_id and not cfg.is_released(ln.release_status) and not cfg.is_obsolete(ln.release_status)]
+
+
+@rule("EBOM030", "fractional-each", Severity.WARNING,
+      "A countable unit has a fractional quantity.", requires=("quantity", "uom"))
+def fractional_each(bom: BOM, cfg: Config) -> List[Issue]:
+    issues: List[Issue] = []
+    for ln in bom:
+        if not ln.item_id or not ln.quantity or not ln.uom or ln.uom.upper() not in {"EA", "EACH", "PC", "PCS"}:
+            continue
+        try:
+            quantity = Decimal(ln.quantity.replace(",", "."))
+        except InvalidOperation:
+            continue
+        if quantity.is_finite() and quantity > 0 and quantity != quantity.to_integral_value():
+            issues.append(_issue("EBOM030", ln,
+                                 f"{ln.label} has fractional quantity {ln.quantity} for unit '{ln.uom}'.",
+                                 "Use a whole quantity or correct the unit of measure."))
+    return issues
 
 
 @rule("EBOM031", "level-jump", Severity.ERROR,

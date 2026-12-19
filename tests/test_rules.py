@@ -102,6 +102,33 @@ def test_decimal_comma_quantity_is_valid():
     assert "EBOM010" not in ids(r)
 
 
+@pytest.mark.parametrize(("qty", "uom"), [
+    ("2.5", "EA"), ("2.5", "each"), ("2.5", "Pc"), ("2,5", "pCs"), ("2.0000000000000001", "EA"),
+])
+def test_fractional_each_warns_for_countable_units(qty, uom):
+    report = run(f'A,1,Top,,,1,EA,Released\nB,1,Part,A,10,"{qty}",{uom},Released\n')
+    findings = [i for i in report.issues if i.rule_id == "EBOM030"]
+    assert [(i.item_id, i.row, i.rule_name, i.severity.value) for i in findings] == [
+        ("B", 3, "fractional-each", "WARNING"),
+    ]
+
+
+@pytest.mark.parametrize(("qty", "uom"), [
+    ("2.5", "KG"), ("2.5", "M"), ("2.5", "L"), ("2.5", "BOX"),
+    ("2", "EA"), ("2.0", "PCS"), ("2,0", "each"), ("2.5", ""),
+    ("0", "PC"), ("-2.5", "EA"), ("abc", "EA"), ("", "EA"), ("NaN", "EA"), ("Infinity", "EA"),
+])
+def test_fractional_each_skips_other_or_invalid_values(qty, uom):
+    report = run(f'A,1,Top,,,1,EA,Released\nB,1,Part,A,10,"{qty}",{uom},Released\n')
+    assert "EBOM030" not in ids(report)
+
+
+@pytest.mark.parametrize(("column", "value"), [("Quantity", "2.5"), ("UoM", "EA")])
+def test_fractional_each_requires_both_columns(column, value):
+    bom = load_csv_text(f"Item ID,{column}\nB,{value}\n")
+    assert "EBOM030" not in validate(bom).rules_run
+
+
 def test_root_needs_no_quantity_or_uom():
     r = run("A,1,Top,,,,,Released\nB,1,X,A,10,1,EA,Released\n")
     assert r.issues == []

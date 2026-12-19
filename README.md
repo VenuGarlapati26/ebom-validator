@@ -150,6 +150,7 @@ release-state noise from a file without a status column.
 | EBOM020 | obsolete-component | error | Obsolete/cancelled part in use |
 | EBOM021 | unreleased-under-released | error | Released parent with an unreleased child |
 | EBOM022 | unreleased-component | info | Part not in a released state |
+| EBOM030 | fractional-each | warning | Fractional quantity with a countable unit (EA, EACH, PC, PCS) |
 | EBOM031 | level-jump | error | An indented line is more than one level deeper than the preceding line |
 | EBOM032 | whitespace-in-part-number | warning | Part number contains whitespace or non-printable characters |
 
