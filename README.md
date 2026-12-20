@@ -178,6 +178,8 @@ welcome. Adding a rule is one decorated function plus a test. See
 
 Please anonymise any real BOM data before sharing it.
 
+New to the tool? Follow [Validating a Teamcenter Structure Manager export, step by step](docs/teamcenter-guide.md).
+
 ## Contributors
 
 Thanks to everyone who has improved ebom-validator:
