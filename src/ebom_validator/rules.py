@@ -19,8 +19,14 @@ from .model import BOM, Issue, Severity
 class Config:
     """Tunable behaviour. Status names are compared case-insensitively."""
 
-    released_states: FrozenSet[str] = frozenset({"released", "production", "approved", "frozen", "rel"})
-    obsolete_states: FrozenSet[str] = frozenset({"obsolete", "cancelled", "canceled", "inactive", "superseded"})
+    released_states: FrozenSet[str] = frozenset({
+        "released", "production", "approved", "frozen", "rel",
+        "freigegeben", "libéré", "libere", "liberado", "aprobado",
+    })
+    obsolete_states: FrozenSet[str] = frozenset({
+        "obsolete", "cancelled", "canceled", "inactive", "superseded",
+        "obsolet", "gesperrt", "obsolète", "obsoleto",
+    })
     disabled_rules: Set[str] = field(default_factory=set)
     allowed_uoms: Optional[FrozenSet[str]] = None  # None = accept any non-empty UoM
 
