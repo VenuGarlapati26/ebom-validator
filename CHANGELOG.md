@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Recognise German, French (accented and unaccented), and Spanish release and obsolete status names by default.
+
 * Add `ebom-validator diff` to compare two BOMs in text or JSON. Thanks [@suirindo](https://github.com/suirindo) ([#46](https://github.com/VenuGarlapati26/ebom-validator/pull/46)).
 
 ## 0.2.0 — 2026-12-10

@@ -126,6 +126,30 @@ def test_obsolete_and_unreleased_under_released():
     assert not any(i.rule_id == "EBOM021" and i.item_id == "B" for i in r.issues)
 
 
+@pytest.mark.parametrize("status", ["freigegeben", "libéré", "libere", "liberado", "aprobado", " LIBÉRÉ "])
+def test_localized_released_states(status):
+    # A translated parent is released, and a translated child is not reported
+    # as unreleased beneath an English released parent.
+    assert run(f"A,1,Top,,,1,EA,Released\nB,1,X,A,10,1,EA,{status}\n").issues == []
+    report = run(f"A,1,Top,,,1,EA,{status}\nB,1,X,A,10,1,EA,In Work\n")
+    findings = {(i.rule_id, i.item_id) for i in report.issues}
+    assert findings == {("EBOM021", "B"), ("EBOM022", "B")}
+
+
+@pytest.mark.parametrize("status", ["obsolet", "gesperrt", "obsolète", "obsolete", "obsoleto", " OBSOLÈTE "])
+def test_localized_obsolete_states(status):
+    report = run(f"A,1,Top,,,1,EA,Released\nB,1,X,A,10,1,EA,{status}\n")
+    assert [(i.rule_id, i.item_id) for i in report.issues] == [("EBOM020", "B")]
+
+
+def test_custom_status_sets_replace_localized_defaults():
+    cfg = Config(released_states=frozenset({"prod"}), obsolete_states=frozenset({"retired"}))
+    assert cfg.is_released("PROD")
+    assert cfg.is_obsolete("Retired")
+    assert not cfg.is_released("Freigegeben")
+    assert not cfg.is_obsolete("Obsolète")
+
+
 def test_teamcenter_status_list_counts_as_released():
     r = run('A,1,Top,,,1,EA,"TCM Released, Approved"\nB,1,X,A,10,1,EA,TCM Released\n')
     assert r.issues == []
