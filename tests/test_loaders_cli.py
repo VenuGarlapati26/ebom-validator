@@ -25,6 +25,11 @@ def test_level_export_derives_parents():
     assert bom.has_field("parent_id")
 
 
+def test_level_export_discards_old_branches_without_filling_gaps():
+    bom = load_csv_text("Level,Number\n0,A\n1,B\n2,C\n1,D\n3,E\n4,F\n,Unknown\n2,G\n0,H\n2,I\n")
+    assert [line.parent_id for line in bom] == [None, "A", "B", "A", None, "E", None, "D", None, None]
+
+
 def test_sap_dotted_levels():
     bom = load_csv_text("Explosion level,Component number,Component quantity\n0,TOP,1\n.1,X,2\n..2,Y,3\n", preset="sap")
     assert [ln.parent_id for ln in bom] == [None, "TOP", "X"]

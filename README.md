@@ -156,6 +156,27 @@ release-state noise from a file without a status column.
 Released and obsolete status names are configurable. Teamcenter-style status
 lists such as `TCM Released, Approved` are understood.
 
+## Large exports
+
+To time loading and validating a synthetic assembly with all 16 rules enabled:
+
+```bash
+python benchmarks/generate_bom.py 200000 > bom.csv
+python -m timeit -n 1 -r 1 -s "import gc; gc.enable(); from ebom_validator import load, validate" "validate(load('bom.csv'))"
+```
+
+The CSV has one top assembly and up to 100 components per subassembly,
+including a shared bolt. The table compares the median of eight runs on
+`f27e13b` with the same workload after the changes (Linux, Ryzen 9 270,
+CPython 3.12.13). Each sample used a fresh process and a warm file cache.
+Timings exclude CSV generation and imports.
+
+| BOM lines | Wall (s) | CPU (s) | Peak RSS (MiB) |
+|---:|---:|---:|---:|
+| 10,000 | 0.071 → 0.065 | 0.071 → 0.065 | 28.3 → 25.5 |
+| 100,000 | 0.925 → 0.750 | 0.925 → 0.750 | 134.8 → 110.2 |
+| 200,000 | 2.090 → 1.622 | 2.090 → 1.622 | 255.1 → 193.8 |
+
 ## Dashboard (optional)
 
 The repo also contains a FastAPI service and React dashboard that run the same

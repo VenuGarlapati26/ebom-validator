@@ -213,14 +213,14 @@ def rows_to_bom(
 
 def _derive_parents_from_levels(lines: List[BOMLine]) -> None:
     """Fill parent_id from an indented export: parent = last line one level up."""
-    stack: Dict[int, str] = {}
+    stack: list[tuple[int, str]] = []
     for line in lines:
         if line.level is None:
             continue
-        stack[line.level] = line.item_id
-        for deeper in [lvl for lvl in stack if lvl > line.level]:
-            del stack[deeper]
-        line.parent_id = stack.get(line.level - 1)
+        while stack and stack[-1][0] >= line.level:
+            stack.pop()
+        line.parent_id = stack[-1][1] if stack and stack[-1][0] == line.level - 1 else None
+        stack.append((line.level, line.item_id))
 
 
 def load_csv_text(text: str, preset: str = "auto", delimiter: Optional[str] = None, source: Optional[str] = None,
@@ -232,7 +232,7 @@ def load_csv_text(text: str, preset: str = "auto", delimiter: Optional[str] = No
             delimiter = ","
     reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
     headers = reader.fieldnames or []
-    return rows_to_bom(list(reader), headers, preset=preset, column_map=column_map, source=source)
+    return rows_to_bom(reader, headers, preset=preset, column_map=column_map, source=source)
 
 
 def load_json_data(data: object, preset: str = "auto", source: Optional[str] = None,
